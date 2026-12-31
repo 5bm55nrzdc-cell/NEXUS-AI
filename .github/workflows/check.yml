@@ -1,0 +1,20 @@
+name: Check NEXUS AI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile backend
+        run: python -m py_compile server.py
+      - name: Check required files
+        run: python -c "from pathlib import Path; required=['static/index.html','static/style.css','static/app.js','.env.example']; missing=[p for p in required if not Path(p).is_file()]; assert not missing, f'Missing files: {missing}'"
